@@ -67,6 +67,11 @@ const _MAX_FLATTENED_ENDING_REPETITIONS = 16;
 
 const _text = (parent, tag) => parent.querySelector(`:scope > ${tag}`)?.textContent ?? null;
 
+const _readDivisions = (attributes, current) => {
+    const divisions = Number(_text(attributes, "divisions"));
+    return Number.isFinite(divisions) && divisions > 0 ? divisions : current;
+};
+
 const _isUsableFraction = fraction => {
     if (!Array.isArray(fraction) || fraction.length !== 2) {
         return false;
@@ -827,13 +832,15 @@ function _tempoChanges(partEls) {
         let divisions = 1;
         partEl.querySelectorAll(":scope > measure").forEach((measureEl, measureIndex) => {
             let offset = 0;
+            let firstVoice = true;
             for (const child of measureEl.children) {
-                if (child.tagName === "backup") break;
+                if (child.tagName === "backup") firstVoice = false;
+                // Later voices can still change the divisions inherited by the next measure.
                 if (child.tagName === "attributes") {
-                    const divisionsText = _text(child, "divisions");
-                    if (divisionsText !== null) divisions = Number(divisionsText);
+                    divisions = _readDivisions(child, divisions);
                     continue;
                 }
+                if (!firstVoice) continue;
                 if (child.tagName === "direction" || child.tagName === "sound") {
                     const soundEl =
                         child.tagName === "sound"
@@ -1583,8 +1590,7 @@ function _splitPartVoices(partEl) {
                 implicitVoice++;
                 lastNoteStart = cursor;
             } else if (child.tagName === "attributes") {
-                const divisionsText = _text(child, "divisions");
-                if (divisionsText !== null) divisions = Number(divisionsText);
+                divisions = _readDivisions(child, divisions);
                 attributes.push({ note: child, position: cursor, order: eventOrder });
             } else if (child.tagName === "forward") {
                 cursor += Number(_text(child, "duration")) || 0;
@@ -1857,8 +1863,7 @@ function _processPart(
             // mid-measure: a <transpose> holds from where it is written until
             // the next one replaces it, so notes before it keep the old one.
             if (child.tagName === "attributes") {
-                const divisionsText = _text(child, "divisions");
-                if (divisionsText !== null) divisions = Number(divisionsText);
+                divisions = _readDivisions(child, divisions);
                 const transposeEl = _staffOneTranspose(child);
                 if (transposeEl !== null) interval = _transposeInterval(transposeEl);
                 const key = _readKeySignature(child.querySelector(":scope > key"));
