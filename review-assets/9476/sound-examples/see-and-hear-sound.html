@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>See and hear sound</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f7f5ef;
+        --ink: #172923;
+        --quiet: #465b51;
+        --line: #cbd5ca;
+        --green: #215a46;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1060px;
+        margin: auto;
+        padding: 0 24px;
+      }
+      header {
+        padding-top: 36px;
+        padding-bottom: 24px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        line-height: 1.06;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(38px, 7vw, 72px);
+      }
+      h2 {
+        font-size: clamp(28px, 4vw, 44px);
+      }
+      p {
+        margin: 12px 0;
+        max-width: 66ch;
+      }
+      header p,
+      .muted {
+        color: var(--quiet);
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 3px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(218px, 0.8fr) minmax(0, 2.3fr);
+        gap: 24px;
+      }
+      nav {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+        padding: 8px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+        padding: 4px 8px;
+      }
+      ol {
+        margin: 4px 0 0;
+        padding: 0 0 0 32px;
+      }
+      li {
+        padding: 1px 4px;
+      }
+      li a {
+        display: block;
+        padding: 3px 6px;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      li a:hover {
+        text-decoration: underline;
+      }
+      li a[aria-current] {
+        background: #e0eadd;
+        color: #174532;
+        font-weight: 600;
+      }
+      article {
+        background: #fffdfa;
+        border: 1px solid var(--line);
+        padding: clamp(16px, 4vw, 32px);
+        align-self: start;
+      }
+      #task {
+        font-size: 17px;
+      }
+      fieldset {
+        margin: 16px 0 10px;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        border: 0;
+      }
+      fieldset label,
+      button {
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        cursor: pointer;
+      }
+      fieldset label:has(:checked) {
+        border-color: var(--green);
+        background: #e7eee5;
+      }
+      legend {
+        padding: 0;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+      button.primary {
+        background: var(--green);
+        color: white;
+        border-color: var(--green);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 2px solid #235c98;
+        outline-offset: 3px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0;
+      }
+      figure {
+        margin: 16px 0;
+      }
+      canvas {
+        width: 100%;
+        height: clamp(185px, 38vw, 300px);
+        display: block;
+        background: #f5f7f1;
+        border: 1px solid var(--line);
+      }
+      figcaption,
+      #status {
+        color: var(--quiet);
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      #status {
+        min-height: 1.5em;
+      }
+      footer {
+        padding-top: 16px;
+        padding-bottom: 32px;
+      }
+      @media (max-width: 680px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          order: 2;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>See and hear sound</h1>
+      <p>
+        32 short experiments with pitch, loudness, and waves. Predict what will
+        change, play the sound, then look at the trace.
+      </p>
+    </header>
+    <main>
+      <nav aria-label="Experiments" id="lessons"></nav>
+      <article aria-labelledby="title">
+        <h2 id="title" tabindex="-1"></h2>
+        <p id="task"></p>
+        <fieldset id="choices"></fieldset>
+        <label id="phase-control" hidden
+          >Move through the wave
+          <input id="phase" type="range" min="0" max="1000" value="167"
+        /></label>
+        <div class="controls">
+          <button id="play" class="primary">Play</button>
+          <button id="stop" disabled>Stop</button>
+          <button id="reveal" hidden>Show trace</button>
+        </div>
+        <figure>
+          <canvas id="plot" role="img" aria-describedby="caption"></canvas>
+          <figcaption id="caption"></figcaption>
+        </figure>
+        <p id="result"></p>
+        <p id="status" role="status"></p>
+      </article>
+    </main>
+    <footer>
+      <p>
+        <a href="see-a-pitch.tb" download>Download See a pitch</a>
+        · <a href="see-loudness.tb" download>Download See loudness</a>
+        <span class="muted"
+          >· Open these projects in Music Blocks with Advanced Math
+          available.</span
+        >
+      </p>
+    </footer>
+    <script>
+      "use strict";
+      const turn = 2 * Math.PI;
+      const sine = (frequency, time, phase = 0) =>
+        Math.sin(turn * frequency * time + phase);
+      const tone =
+        (frequency, amplitude = 1) =>
+        (time) =>
+          amplitude * sine(frequency, time);
+      const interval = (high, low, observation) =>
+        pair(
+          high + " to " + low,
+          mixture(200, (200 * high) / low),
+          observation,
+          { ratio: [low, high] },
+        );
+      const mixture =
+        (...frequencies) =>
+        (time) =>
+          frequencies.reduce((sum, f) => sum + sine(f, time), 0) /
+          frequencies.length;
+      const harmonics =
+        (...weights) =>
+        (time) =>
+          weights.reduce(
+            (sum, weight, i) => sum + weight * sine(220 * (2 * i + 1), time),
+            0,
+          ) / 1.6;
+      const click = (time, interval, frequency = 800, offset = 0) => {
+        if (time < offset) return 0;
+        const age = (time - offset) % interval;
+        return age < 0.045 ? Math.exp(-100 * age) * sine(frequency, age) : 0;
+      };
+      const chirp = (time, start, end, duration) =>
+        sine(1, start * time + ((end - start) * time * time) / (2 * duration));
+      const echo = (time, ratio) => {
+        const index = Math.floor(time / 0.28);
+        const age = time - index * 0.28;
+        return index < 5 && age < 0.08
+          ? ratio ** index * tone(440)(age) * Math.exp(-40 * age)
+          : 0;
+      };
+      const pair = (label, sample, observation, extra = {}) => ({
+        label,
+        sample,
+        observation,
+        ...extra,
+      });
+      const lesson = (title, question, options, extra = {}) => ({
+        title,
+        question,
+        options,
+        span: 0.01,
+        length: 1.4,
+        ...extra,
+      });
+      const lessons = [
+        lesson(
+          "See a pitch",
+          "Which sound is higher? Compare the waves across the same 10 milliseconds.",
+          [
+            pair(
+              "200 Hz",
+              tone(200),
+              "There are two cycles in 10 milliseconds.",
+            ),
+            pair(
+              "400 Hz",
+              tone(400),
+              "There are four cycles in 10 milliseconds. Twice the cycles means twice the frequency.",
+            ),
+          ],
+        ),
+        lesson(
+          "See loudness",
+          "Play a quiet tone and a louder tone. Compare the distance between peaks.",
+          [
+            pair(
+              "Quiet",
+              tone(400, 0.25),
+              "The small wave repeats four times.",
+            ),
+            pair(
+              "Louder",
+              tone(400, 0.8),
+              "The wave is taller. It still repeats four times.",
+            ),
+          ],
+        ),
+        lesson(
+          "Pitch or loudness?",
+          "With a partner, listen without looking at the trace. Decide if pitch, loudness, or neither changed from the reference.",
+          [
+            pair(
+              "Reference",
+              tone(300, 0.4),
+              "This is the reference at 300 Hz.",
+            ),
+            pair(
+              "Choice 1",
+              tone(450, 0.4),
+              "Pitch changed. The wave is the same height.",
+            ),
+            pair(
+              "Choice 2",
+              tone(300, 0.8),
+              "Loudness changed. The peaks are still the same distance apart.",
+            ),
+          ],
+          { guess: true },
+        ),
+        lesson(
+          "Find the matching wave",
+          "Play the mystery tone before revealing its trace. Does it fit two, three, or five cycles in 10 milliseconds?",
+          [
+            pair(
+              "Mystery tone",
+              tone(300),
+              "The mystery wave fits three cycles in 10 milliseconds.",
+            ),
+            pair(
+              "Two cycles",
+              tone(200),
+              "Two cycles belong to the lower pitch.",
+            ),
+            pair(
+              "Five cycles",
+              tone(500),
+              "Five cycles belong to the higher pitch.",
+            ),
+          ],
+          { guess: true },
+        ),
+        lesson(
+          "Draw silence",
+          "Leave the pitch at 400 Hz and turn the amplitude down to zero.",
+          [
+            pair(
+              "Tone",
+              tone(400, 0.65),
+              "The wave moves above and below the center line.",
+            ),
+            pair("Silence", tone(400, 0), "The trace is a flat line at zero."),
+          ],
+        ),
+        lesson(
+          "Follow one cycle",
+          "Drag the slider to move a dot around the circle. Its height traces a wave. Compare one lap with two.",
+          [
+            pair("One lap", tone(200), "One lap matches one cycle.", {
+              cycles: 1,
+            }),
+            pair(
+              "Two laps",
+              tone(400),
+              "Two laps make two cycles in the same space.",
+              { cycles: 2 },
+            ),
+          ],
+          { view: "circle" },
+        ),
+        lesson(
+          "Pause the wave",
+          "Freeze a short trace while the note plays. Keep the same horizontal scale for both tones.",
+          [
+            pair("250 Hz", tone(250), "The peaks are four milliseconds apart."),
+            pair("500 Hz", tone(500), "The peaks are two milliseconds apart."),
+          ],
+          { span: 0.02, freeze: true },
+        ),
+        lesson(
+          "Hear a slide",
+          "Listen for the direction of the slide. Compare the spacing on the left and right of the trace.",
+          [
+            pair(
+              "Up",
+              (time) => chirp(time, 180, 540, 1.2),
+              "The pitch climbs and the cycles get closer together.",
+            ),
+            pair(
+              "Down",
+              (time) => chirp(time, 540, 180, 1.2),
+              "The pitch falls and the cycles spread out.",
+            ),
+          ],
+          { span: 0.055, length: 1.2, view: "ends" },
+        ),
+        lesson(
+          "Hear a wobble",
+          "Listen to one pitch, then add another 2 Hz above it.",
+          [
+            pair("440 Hz alone", tone(440, 0.7), "The tone is steady."),
+            pair(
+              "440 + 442 Hz",
+              mixture(440, 442),
+              "The two frequencies differ by 2 Hz, so you hear about two swells each second.",
+            ),
+          ],
+          { span: 2, length: 2.1, view: "envelope" },
+        ),
+        lesson(
+          "Tune by ear and eye",
+          "Keep 440 Hz as the reference. Bring the second tone closer and listen to how often the sound swells.",
+          [
+            pair(
+              "448 Hz",
+              mixture(440, 448),
+              "The sound swells about eight times each second.",
+            ),
+            pair(
+              "442 Hz",
+              mixture(440, 442),
+              "The sound swells about twice each second.",
+            ),
+            pair(
+              "440 Hz",
+              mixture(440, 440),
+              "The two tones match. The repeated swells disappear.",
+            ),
+          ],
+          { span: 2, length: 2.1, view: "envelope" },
+        ),
+        lesson(
+          "Build a louder wave",
+          "Compare one signal and two identical signals added in step.",
+          [
+            pair(
+              "One wave",
+              tone(330, 0.4),
+              "The wave reaches 0.4 on the amplitude scale.",
+            ),
+            pair(
+              "Two waves",
+              tone(330, 0.8),
+              "The wave height doubles. The pitch stays at 330 Hz.",
+            ),
+          ],
+        ),
+        lesson(
+          "Make a sound disappear",
+          "Add an upside-down copy of a wave to the original.",
+          [
+            pair(
+              "Original",
+              tone(330, 0.6),
+              "This wave oscillates above and below zero.",
+            ),
+            pair(
+              "Upside down",
+              tone(330, -0.6),
+              "It looks inverted. The pitch is still 330 Hz.",
+            ),
+            pair(
+              "Add both",
+              (time) => 0.6 * (sine(330, time) - sine(330, time)),
+              "At every point one sample cancels the other.",
+            ),
+          ],
+        ),
+        lesson(
+          "Same pitch, different sound",
+          "Play a plain tone, then add a higher harmonic. Look for a repeating shape.",
+          [
+            pair(
+              "Sine",
+              harmonics(1),
+              "A single sine wave repeats 220 times per second.",
+            ),
+            pair(
+              "Add third harmonic",
+              harmonics(1, 0.33),
+              "The shape changes and the sound gets brighter. The pattern still repeats at 220 Hz.",
+            ),
+          ],
+        ),
+        lesson(
+          "Build a buzzer",
+          "Add odd-numbered harmonics and compare the shape and sound after each step.",
+          [
+            pair(
+              "First",
+              harmonics(1),
+              "A single sine wave has a rounded top.",
+            ),
+            pair(
+              "First and third",
+              harmonics(1, 1 / 3),
+              "The third harmonic makes the wave less rounded.",
+            ),
+            pair(
+              "First, third, fifth",
+              harmonics(1, 1 / 3, 1 / 5),
+              "Adding more odd harmonics moves the shape toward a square wave.",
+            ),
+          ],
+        ),
+        lesson(
+          "Take a sound apart",
+          "Start with three components. Play without the highest component and then without the middle one.",
+          [
+            pair(
+              "All three",
+              harmonics(1, 0.33, 0.2),
+              "Three components make the most complex shape here.",
+            ),
+            pair(
+              "Without fifth",
+              harmonics(1, 0.33),
+              "Removing the fifth changes the edges of the trace.",
+            ),
+            pair(
+              "First only",
+              harmonics(1),
+              "One component leaves a sine wave.",
+            ),
+          ],
+        ),
+        lesson(
+          "Hear one pitch with two timbres",
+          "Compare a sine and a triangle at 220 Hz. These are synthesized timbres.",
+          [
+            pair("Sine", tone(220, 0.8), "The trace is rounded."),
+            pair(
+              "Triangle",
+              (time) => (1.6 / Math.PI) * Math.asin(sine(220, time)),
+              "The angles change the sound. The time between cycles stays the same.",
+            ),
+          ],
+        ),
+        lesson(
+          "Count an octave",
+          "Play the lower and upper tones. Count how many times each completes a cycle over the same interval.",
+          [
+            pair(
+              "220 Hz",
+              tone(220),
+              "The lower tone fits one cycle in this window.",
+            ),
+            pair(
+              "440 Hz",
+              tone(440),
+              "The octave fits two cycles in the same window.",
+            ),
+            pair(
+              "Together",
+              mixture(220, 440),
+              "In the mixed signal one complete pattern takes the same time as one lower cycle.",
+            ),
+          ],
+          { span: 1 / 220 },
+        ),
+        lesson(
+          "Three waves against two",
+          "Count two cycles on the lower trace and three cycles on the upper trace. Then listen to both.",
+          [
+            pair("200 Hz", tone(200), "The lower wave completes two cycles."),
+            pair(
+              "300 Hz",
+              tone(300),
+              "The higher wave completes three cycles.",
+            ),
+            pair(
+              "Together",
+              mixture(200, 300),
+              "Both return to their starting phase after 10 milliseconds.",
+            ),
+          ],
+        ),
+        lesson(
+          "Tap a ratio",
+          "Listen to two low taps and three high taps in each two-second loop. Then hear two pitches with the same ratio.",
+          [
+            pair(
+              "Two taps",
+              (time) => click(time, 1, 450),
+              "Two low taps fit in each two-second loop.",
+            ),
+            pair(
+              "Three taps",
+              (time) => click(time, 2 / 3, 950),
+              "Three high taps fit in the same loop.",
+            ),
+            pair(
+              "Both tap patterns",
+              (time) => 0.55 * (click(time, 1, 450) + click(time, 2 / 3, 950)),
+              "Both tap patterns return to the start together.",
+            ),
+            pair(
+              "Pitch pair",
+              mixture(200, 300),
+              "The pitches share the 3:2 ratio.",
+              { span: 0.01, view: "wave" },
+            ),
+          ],
+          { span: 2, length: 4, view: "envelope" },
+        ),
+        lesson(
+          "Hear the octave ladder",
+          "Predict the next frequency. Each step doubles the number before it.",
+          [
+            pair("110 Hz", tone(110), "The lowest trace has one cycle."),
+            pair("220 Hz", tone(220), "Twice the frequency gives two cycles."),
+            pair("440 Hz", tone(440), "The trace doubles to four cycles."),
+            pair("880 Hz", tone(880), "This trace contains eight cycles."),
+          ],
+          { span: 1 / 110 },
+        ),
+        lesson(
+          "Find the next time they meet",
+          "Watch two traces return to the starting line. Count their cycles over one complete repeating pattern.",
+          [
+            pair(
+              "2 to 1",
+              mixture(200, 400),
+              "The waves return to the starting phase after one lower and two higher cycles.",
+              { tracks: [200, 400], span: 1 / 200 },
+            ),
+            pair(
+              "3 to 2",
+              mixture(200, 300),
+              "The waves return to the starting phase after two lower and three higher cycles.",
+              { tracks: [200, 300] },
+            ),
+          ],
+          { view: "tracks" },
+        ),
+        lesson(
+          "Build up to the Lissajous",
+          "Look at the time traces, then let one wave move a dot sideways and the other move it up and down.",
+          [
+            pair(
+              "Separate waves",
+              mixture(200, 300),
+              "The green wave controls left and right. The blue wave controls up and down.",
+              { tracks: [200, 300], view: "tracks" },
+            ),
+            pair(
+              "Move the dot",
+              mixture(200, 300),
+              "The dot repeats its path after the waves finish two and three cycles.",
+              { ratio: [2, 3] },
+            ),
+          ],
+          { view: "lissajous" },
+        ),
+        lesson(
+          "Change one ratio",
+          "Choose an interval. The same ratio sets the upper frequency and the curve.",
+          [
+            interval(
+              2,
+              1,
+              "The upper pitch is 400 Hz, an octave above 200 Hz.",
+            ),
+            interval(3, 2, "The upper pitch is 300 Hz, a fifth above 200 Hz."),
+            interval(
+              4,
+              3,
+              "The upper pitch is about 267 Hz, a fourth above 200 Hz.",
+            ),
+          ],
+          { view: "lissajous" },
+        ),
+        lesson(
+          "Draw a fade",
+          "Compare how quickly the sound falls away after it starts.",
+          [
+            pair(
+              "Slow fade",
+              (time) => Math.exp(-1.3 * time) * sine(400, time),
+              "A taller wave lasts longer.",
+            ),
+            pair(
+              "Fast fade",
+              (time) => Math.exp(-5 * time) * sine(400, time),
+              "The wave shrinks quickly, while the pitch stays steady.",
+            ),
+          ],
+          { span: 1.4, view: "envelope" },
+        ),
+        lesson(
+          "Make the volume pulse",
+          "Change the speed of the slow wave that controls volume.",
+          [
+            pair(
+              "Two pulses a second",
+              (time) => (0.5 + 0.42 * sine(2, time)) * sine(400, time),
+              "Two changes in loudness fit in a second.",
+            ),
+            pair(
+              "Four pulses a second",
+              (time) => (0.5 + 0.42 * sine(4, time)) * sine(400, time),
+              "Four pulses fit. The fast wave still has a pitch of 400 Hz.",
+            ),
+          ],
+          { span: 1, length: 1.6, view: "envelope" },
+        ),
+        lesson(
+          "Make the pitch wiggle",
+          "Compare a steady pitch with one that moves up and down.",
+          [
+            pair("Steady", tone(400, 0.7), "The cycle spacing stays steady."),
+            pair(
+              "Wiggle",
+              (time) =>
+                0.7 * sine(1, 400 * time + 2 * (1 - Math.cos(turn * 5 * time))),
+              "The spacing widens and narrows as pitch changes. The wave height stays steady.",
+            ),
+          ],
+          { span: 0.07, length: 1.6, view: "ends" },
+        ),
+        lesson(
+          "Draw an echo trail",
+          "Predict how tall the next echo will be after you hear the first two.",
+          [
+            pair(
+              "Half amplitude",
+              (time) => echo(time, 0.5),
+              "Each echo is half the amplitude of the preceding one.",
+            ),
+            pair(
+              "Three-quarter amplitude",
+              (time) => echo(time, 0.75),
+              "The echoes take longer to fade away.",
+            ),
+          ],
+          { span: 1.4, length: 1.5, view: "envelope" },
+        ),
+        lesson(
+          "Roll into a drum hit",
+          "Listen to the pulse of the clicks. Compare steady volume with a swell.",
+          [
+            pair(
+              "Steady clicks",
+              (time) => 0.75 * click(time, 0.16, 170),
+              "The clicks are evenly spaced and have constant peak amplitude.",
+            ),
+            pair(
+              "Swell",
+              (time) =>
+                (0.2 + 0.75 * Math.sin((Math.PI * time) / 1.6)) *
+                click(time, 0.16, 170),
+              "The click spacing stays the same. The volume grows and falls.",
+            ),
+          ],
+          { span: 1.6, length: 1.6, view: "envelope" },
+        ),
+        lesson(
+          "Measure an octave with a logarithm",
+          "Use log₂(frequency ÷ 110) to measure the octave distance from 110 Hz.",
+          [
+            pair("220 Hz", tone(220), "log₂(220 ÷ 110) = 1 octave."),
+            pair("440 Hz", tone(440), "log₂(440 ÷ 110) = 2 octaves."),
+            pair("880 Hz", tone(880), "log₂(880 ÷ 110) = 3 octaves."),
+          ],
+          { span: 1 / 110 },
+        ),
+        lesson(
+          "Build a tuning meter",
+          "Compare each pitch to 440 Hz. The difference in cents is 1200 × log₂(frequency ÷ 440).",
+          [
+            pair(
+              "438 Hz",
+              mixture(440, 438),
+              "About 7.9 cents flat. You can hear the two swells per second.",
+            ),
+            pair("440 Hz", mixture(440, 440), "0 cents. The pitches agree."),
+            pair(
+              "444 Hz",
+              mixture(440, 444),
+              "About 15.7 cents sharp. You can hear four swells per second.",
+            ),
+          ],
+          { span: 1.5, length: 1.8, view: "envelope" },
+        ),
+        lesson(
+          "Decay with e",
+          "Compare amplitude curves of the form e raised to the power −time ÷ τ.",
+          [
+            pair(
+              "τ = 0.2 seconds",
+              (time) => Math.exp(-time / 0.2) * sine(400, time),
+              "After 0.2 seconds, about 37% of the starting amplitude remains.",
+            ),
+            pair(
+              "τ = 0.6 seconds",
+              (time) => Math.exp(-time / 0.6) * sine(400, time),
+              "The same drop takes 0.6 seconds.",
+            ),
+          ],
+          { span: 1.5, length: 1.6, view: "envelope" },
+        ),
+        lesson(
+          "Make a sine and cosine pair",
+          "Compare two waves at the same frequency with different starting points. Then combine the two motions.",
+          [
+            pair(
+              "Sine",
+              tone(220),
+              "The sine starts at the center and moves up.",
+            ),
+            pair(
+              "Cosine",
+              (time) => sine(220, time, Math.PI / 2),
+              "The cosine starts a quarter of a cycle ahead.",
+            ),
+            pair(
+              "Both motions",
+              tone(220),
+              "Two equal frequencies a quarter cycle apart trace a circle.",
+              { ratio: [1, 1], view: "lissajous" },
+            ),
+          ],
+          { span: 1 / 220 },
+        ),
+      ];
+
+      const nav = document.querySelector("#lessons");
+      const canvas = document.querySelector("#plot");
+      const ctx = canvas.getContext("2d");
+      const play = document.querySelector("#play");
+      const stop = document.querySelector("#stop");
+      const reveal = document.querySelector("#reveal");
+      const status = document.querySelector("#status");
+      const phase = document.querySelector("#phase");
+      let selected = 0;
+      let variant = 0;
+      let visible = true;
+      let frozen = false;
+      let audio;
+      let source;
+      let sourceStart = 0;
+      let heldTime = 0;
+      let frame;
+      let activation = 0;
+      const groups = [
+        ["One sound", 8],
+        ["Sounds together", 8],
+        ["Pitch ratios", 7],
+        ["Rhythm and expression", 5],
+        ["More math", 4],
+      ];
+      let index = 0;
+      for (const [name, count] of groups) {
+        const group = document.createElement("details");
+        const heading = document.createElement("summary");
+        heading.textContent = name;
+        const list = document.createElement("ol");
+        list.start = index + 1;
+        group.append(heading, list);
+        for (let i = 0; i < count; i++) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "#" + (index + 1);
+          link.textContent = lessons[index++].title;
+          item.append(link);
+          list.append(item);
+        }
+        nav.append(group);
+      }
+
+      function stopSound() {
+        activation++;
+        cancelAnimationFrame(frame);
+        if (source) {
+          source.stop();
+          source = undefined;
+        }
+        stop.disabled = true;
+      }
+
+      function selectLesson(focus) {
+        stopSound();
+        selected = Number(location.hash.slice(1)) - 1;
+        if (!Number.isInteger(selected) || !lessons[selected]) selected = 0;
+        variant = 0;
+        frozen = false;
+        phase.value = 167;
+        const item = lessons[selected];
+        visible = !item.guess;
+        document.querySelector("#title").textContent = item.title;
+        document.querySelector("#task").textContent = item.question;
+        status.textContent = "";
+        for (const [i, link] of Array.from(
+          nav.querySelectorAll("a"),
+        ).entries()) {
+          if (i === selected) {
+            link.setAttribute("aria-current", "page");
+            link.closest("details").open = true;
+          } else link.removeAttribute("aria-current");
+        }
+        const choices = document.querySelector("#choices");
+        const legend = document.createElement("legend");
+        legend.textContent = "Try";
+        choices.replaceChildren(legend);
+        item.options.forEach((option, i) => {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "variant";
+          input.checked = i === 0;
+          input.addEventListener("change", () => {
+            stopSound();
+            status.textContent = "";
+            variant = i;
+            visible = !item.guess;
+            frozen = false;
+            draw();
+          });
+          label.append(input, " " + option.label);
+          choices.append(label);
+        });
+        draw();
+        if (focus)
+          document.querySelector("#title").focus({ preventScroll: true });
+      }
+
+      function line(points, color) {
+        ctx.beginPath();
+        points.forEach(([x, y], i) =>
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y),
+        );
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function draw() {
+        const item = lessons[selected];
+        const option = item.options[variant];
+        const mode = option.view || item.view || "wave";
+        const position = Number(phase.value) / 1000;
+        document.querySelector("#phase-control").hidden = ![
+          "tracks",
+          "circle",
+          "lissajous",
+        ].includes(mode);
+        const span = option.span || item.span;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const ratio = window.devicePixelRatio || 1;
+        if (
+          canvas.width !== Math.round(w * ratio) ||
+          canvas.height !== Math.round(h * ratio)
+        ) {
+          canvas.width = Math.round(w * ratio);
+          canvas.height = Math.round(h * ratio);
+        }
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        reveal.hidden = !item.guess && !item.freeze;
+        reveal.textContent = item.freeze
+          ? frozen
+            ? "Resume listening"
+            : "Freeze trace"
+          : "Show trace";
+        reveal.disabled = !item.freeze && visible;
+        document.querySelector("#result").textContent = visible
+          ? option.observation
+          : "";
+        const caption = document.querySelector("#caption");
+        if (!visible) {
+          caption.textContent =
+            "Play the tone and make a prediction before revealing the trace.";
+          return;
+        }
+        const samples = 640;
+        const left = 22;
+        const right = w - 22;
+        const half = h / 2;
+        const scale = (x, y, height = half * 0.77) => [
+          left + x * (right - left),
+          half - y * height,
+        ];
+        const points = (fn) =>
+          Array.from({ length: samples + 1 }, (_, i) => fn(i / samples));
+        const dot = ([x, y], color) => {
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, turn);
+          ctx.fillStyle = color;
+          ctx.fill();
+        };
+        if (mode !== "tracks")
+          line(
+            [
+              [left, half],
+              [right, half],
+            ],
+            "#c5cfc4",
+          );
+        if (mode === "lissajous") {
+          const [low, high] = option.ratio;
+          const extent = Math.min(w, h) * 0.35;
+          const shape = (f) => [
+            w / 2 + extent * sine(low, f, low === high ? Math.PI / 2 : 0),
+            half - extent * sine(high, f),
+          ];
+          line(points(shape), "#245c46");
+          dot(shape(position), "#255c8b");
+          caption.textContent =
+            "Sideways and vertical motion follow the two waves.";
+        } else if (mode === "tracks") {
+          const [low, high] = option.tracks;
+          const trace = (frequency, offset, color) => {
+            line(
+              [
+                [left, half + offset],
+                [right, half + offset],
+              ],
+              "#c5cfc4",
+            );
+            const wave = points((f) =>
+              scale(f, sine(frequency, f * span), h * 0.14),
+            );
+            line(
+              wave.map(([x, y]) => [x, y + offset]),
+              color,
+            );
+            const [x, y] = scale(
+              position,
+              sine(frequency, position * span),
+              h * 0.14,
+            );
+            dot([x, y + offset], color);
+          };
+          trace(low, -h * 0.24, "#245c46");
+          trace(high, h * 0.24, "#255c8b");
+          caption.textContent =
+            "Green is the lower pitch. Blue is the higher pitch.";
+        } else if (mode === "circle") {
+          const radius = Math.min(h * 0.28, w * 0.16);
+          const cx = w * 0.23;
+          ctx.beginPath();
+          ctx.arc(cx, half, radius, 0, turn);
+          ctx.strokeStyle = "#a4b6a6";
+          ctx.stroke();
+          const angle = turn * option.cycles * position;
+          const y = half - radius * Math.sin(angle);
+          const marker = w * (0.5 + 0.46 * position);
+          line(
+            [
+              [cx, half],
+              [cx + radius * Math.cos(angle), y],
+              [marker, y],
+            ],
+            "#255c8b",
+          );
+          dot([marker, y], "#255c8b");
+          line(
+            points((f) => [
+              w * (0.5 + 0.46 * f),
+              half - radius * sine(option.cycles, f),
+            ]),
+            "#245c46",
+          );
+          caption.textContent =
+            "The blue guide shows the height of the dot at one moment.";
+        } else if (mode === "envelope") {
+          const peaks = points((f) => {
+            let peak = 0;
+            for (let k = 0; k < 80; k++)
+              peak = Math.max(
+                peak,
+                Math.abs(option.sample(f * span + (k * span) / (samples * 32))),
+              );
+            return peak;
+          });
+          line(
+            peaks.map((peak, i) => scale(i / samples, peak)),
+            "#245c46",
+          );
+          line(
+            peaks.map((peak, i) => scale(i / samples, -peak)),
+            "#245c46",
+          );
+          caption.textContent =
+            "The outline shows how the peak amplitude changes over " +
+            span +
+            " seconds.";
+        } else if (mode === "ends") {
+          const end = item.length - span;
+          const part = (start, offset, color) =>
+            line(
+              points((f) => [
+                left + (right - left) * (offset + 0.44 * f),
+                half - h * 0.36 * option.sample(start + f * span),
+              ]),
+              color,
+            );
+          part(0, 0, "#245c46");
+          part(end, 0.56, "#255c8b");
+          caption.textContent =
+            "Green shows the start. Blue shows the end. Both use the same time window.";
+        } else {
+          const time = item.freeze
+            ? frozen
+              ? heldTime
+              : source
+                ? audio.currentTime - sourceStart
+                : 0
+            : 0;
+          line(
+            points((f) => scale(f, option.sample(time + f * span))),
+            "#245c46",
+          );
+          caption.textContent =
+            (frozen ? "Frozen trace. " : "") +
+            "Horizontal span is " +
+            Number((span * 1000).toFixed(2)) +
+            " milliseconds. Vertical position is amplitude.";
+        }
+      }
+
+      play.addEventListener("click", async () => {
+        stopSound();
+        const run = activation;
+        try {
+          audio ||= new AudioContext();
+          await audio.resume();
+          if (run !== activation) return;
+          const item = lessons[selected];
+          const option = item.options[variant];
+          const length = Math.round(audio.sampleRate * item.length);
+          const buffer = audio.createBuffer(1, length, audio.sampleRate);
+          const samples = buffer.getChannelData(0);
+          for (let i = 0; i < length; i++) {
+            const t = i / audio.sampleRate;
+            const fade = Math.min(1, t / 0.015, (item.length - t) / 0.035);
+            samples[i] = 0.18 * Math.max(0, fade) * option.sample(t);
+          }
+          const current = audio.createBufferSource();
+          current.buffer = buffer;
+          current.connect(audio.destination);
+          current.addEventListener(
+            "ended",
+            () => {
+              current.disconnect();
+              if (current !== source) return;
+              source = undefined;
+              cancelAnimationFrame(frame);
+              stop.disabled = true;
+              status.textContent = "Playback finished.";
+            },
+            { once: true },
+          );
+          source = current;
+          stop.disabled = false;
+          status.textContent = "Playing " + option.label + ".";
+          sourceStart = audio.currentTime;
+          current.start();
+          if (item.freeze) {
+            const update = () => {
+              if (source !== current) return;
+              if (!frozen) draw();
+              frame = requestAnimationFrame(update);
+            };
+            update();
+          }
+        } catch (error) {
+          status.textContent = "Audio could not start. " + error.message;
+        }
+      });
+      stop.addEventListener("click", () => {
+        stopSound();
+        status.textContent = "Playback stopped.";
+      });
+      reveal.addEventListener("click", () => {
+        if (lessons[selected].freeze) {
+          if (!frozen) heldTime = source ? audio.currentTime - sourceStart : 0;
+          frozen = !frozen;
+        } else visible = true;
+        draw();
+      });
+      phase.addEventListener("input", draw);
+      window.addEventListener("hashchange", () => selectLesson(true));
+      new ResizeObserver(draw).observe(canvas);
+      selectLesson(false);
+    </script>
+  </body>
+</html>
